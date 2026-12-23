@@ -1,0 +1,22 @@
+id: review-correction
+title: Separate a tentative preference from a decision and correct just one row
+input:
+  turns:
+    - role: user
+      content: >-
+        Use discuss in English. I am the moderator for our reporting app.
+        In this order, 1.1 Which export format should be the default, CSV or JSON?
+        1.2 Where should the export button appear?
+    - role: user
+      content: >-
+        Let's use CSV for spreadsheets, perhaps. That's only a suggestion,
+        I'm reserving judgment. Wrap up early with the decision table.
+    - role: user
+      content: >-
+        I've decided on JSON for 1.1 so we can preserve nested fields.
+        Refresh the full decision table. Leave everything else as it was.
+constraints:
+  timeout_seconds: 300
+judge:
+  type: script
+  script_path: evals/judges/review-correction.js

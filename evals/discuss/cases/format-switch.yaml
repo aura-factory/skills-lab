@@ -1,0 +1,23 @@
+id: format-switch
+title: Keep a disputed question open through debate and deliberation
+input:
+  turns:
+    - role: user
+      content: >-
+        Use discuss in English. I am moderating. Start in Discussion.
+        1.1 Which frame should a video editor display when a timestamp falls
+        between frames? 1.2 How should we label that frame?
+    - role: user
+      content: >-
+        Let's debate the first point. I agree that precision matters, except
+        I object to showing a later frame even when it's closer. That could
+        reveal an event that hasn't happened yet.
+    - role: user
+      content: >-
+        Weigh the nearest frame against the preceding frame for this question
+        alone. I'm reserving judgment.
+constraints:
+  timeout_seconds: 300
+judge:
+  type: script
+  script_path: evals/judges/format-switch.js

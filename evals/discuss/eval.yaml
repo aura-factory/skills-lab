@@ -11,3 +11,6 @@ cases:
   parallelism: 1
   files:
     - evals/cases/opening.yaml
+    - evals/cases/format-switch.yaml
+    - evals/cases/review-correction.yaml
+    - evals/cases/separate-topic.yaml

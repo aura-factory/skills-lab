@@ -9,11 +9,5 @@ input:
 constraints:
   timeout_seconds: 300
 judge:
-  type: rule_based
-  success:
-    - turn_response_contains:
-        turn: 1
-        contains_all: ["Модератор", "Эксперт", "Твой ход"]
-    - turn_response_contains:
-        turn: 2
-        contains_all: ["решение", "Твой ход"]
+  type: script
+  script_path: evals/judges/opening.js

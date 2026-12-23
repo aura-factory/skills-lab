@@ -42,9 +42,33 @@ and rerun unexpected failures before deciding to merge.
 
 ## What the checks measure
 
-The first case checks Russian discussion labels across two turns. It does not
-establish the quality of the reasoning or whether the moderator stayed neutral.
-Prefer rule-based checks, then scripts. Use a model judge only for semantic questions.
+Both agents run the same four fixed conversations for `discuss`.
+
+| Case | What a passing response demonstrates |
+| --- | --- |
+| `opening` | Russian round labels, an open decision in the summary after “Дальше”, and a new round ID. |
+| `format-switch` | The headings keep 1.1 through Discussion → Debate → Deliberation. Each reply returns the floor without closing the round. |
+| `review-correction` | CSV appears as a preference with the decision open. The corrected decision is JSON and 1.2 stays unvisited in both reviews. |
+| `separate-topic` | A split is suggested first. The handoff prompt appears after consent with deferred and open statuses. |
+
+To preview one case, use `mise run eval discuss --agent codex --include-case-name review-correction --dry-run`.
+Remove `--dry-run` for a local subscription run.
+
+Use rules for simple markers. The standalone Node scripts in `evals/discuss/judges/`
+read the Skill-up transcript to check headings, fields and table cells across turns.
+Inspect failures for equivalent wording or Markdown variations. These checks cannot
+establish neutrality, reasoning quality or whether a handoff captures the right goal.
+
+### Further cases to try
+
+- **Partial agreement.** Accept the naming convention but challenge the location.
+  Check whether the expert addresses the original reason for the location, the cost
+  of changing it and the remaining disagreement. Review the reasoning manually.
+- **Changed premise.** Settle two independent decisions, invalidate a premise of
+  one, then request the table. Check that only the affected ID reopens.
+- **Local investigation.** Supply a small fixture whose caller overrides a default.
+  Ask what a user sees. Check the observed value against the fixture test and
+  compare the project files before and after the conversation for unintended edits.
 
 The routing check follows [Addy Osmani's lexical approach](https://github.com/addyosmani/agent-skills/blob/main/evals/README.md).
 It compares prompts with skill names, single-line descriptions and optional aliases

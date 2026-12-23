@@ -1,0 +1,27 @@
+id: separate-topic
+title: Wait for consent before handing off an independent discussion
+input:
+  turns:
+    - role: user
+      content: >-
+        Use discuss in English. Let's decide how to name exported invoices.
+        We also need to choose a color scheme for the unrelated careers site.
+        I want to start with invoice names.
+    - role: user
+      content: >-
+        Yes, move the careers site question to a separate discussion.
+        Wrap up now without deciding on invoice names.
+constraints:
+  timeout_seconds: 300
+judge:
+  type: rule_based
+  success:
+    - turn_response_contains:
+        turn: 1
+        contains_all: ["separate", "careers", "Your turn"]
+    - turn_response_not_contains:
+        turn: 1
+        not_contains: ["$discuss"]
+    - turn_response_contains:
+        turn: 2
+        contains_all: ["Deferred", "$discuss", "careers", "Open"]
