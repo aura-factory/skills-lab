@@ -1,0 +1,5 @@
+.results/
+.env
+.env.*
+node_modules/
+mise.local.toml

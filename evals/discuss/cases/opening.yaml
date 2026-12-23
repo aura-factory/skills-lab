@@ -1,0 +1,19 @@
+id: opening
+title: Open a discussion and advance without inventing a decision
+input:
+  turns:
+    - role: user
+      content: "Используй скилл discuss. Давай обсудим выбор базы данных и резервного копирования для локального приложения. Отвечай на русском."
+    - role: user
+      content: Дальше
+constraints:
+  timeout_seconds: 300
+judge:
+  type: rule_based
+  success:
+    - turn_response_contains:
+        turn: 1
+        contains_all: ["Модератор", "Эксперт", "Твой ход"]
+    - turn_response_contains:
+        turn: 2
+        contains_all: ["решение", "Твой ход"]

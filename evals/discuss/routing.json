@@ -1,0 +1,14 @@
+{
+  "aliases": ["обсудим", "обсуждение", "обсудить", "дискуссия"],
+  "trigger": {
+    "positive": [
+      { "prompt": "Let's discuss database options", "top_k": 1 },
+      { "prompt": "Explore a product decision with an expert", "top_k": 1 },
+      { "prompt": "Давай обсудим выбор базы данных", "top_k": 1 }
+    ],
+    "negative": [
+      { "prompt": "Fix the failing unit test" },
+      { "prompt": "Создай pull request" }
+    ]
+  }
+}

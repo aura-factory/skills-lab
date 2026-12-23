@@ -1,0 +1,25 @@
+#!/usr/bin/env node
+const { execFileSync } = require('node:child_process')
+const { readFileSync } = require('node:fs')
+
+const input = JSON.parse(readFileSync(process.argv[2], 'utf8'))
+const turn = input.messages.at(-1)
+if (turn?.role !== 'user' || !turn.content) throw new Error('Expected a user message')
+const args = ['--sandbox', '--mode', 'plan', '--output-format', 'stream-json']
+if (input.session_id) args.push('--conversation', input.session_id)
+if (input.model) args.push('--model', input.model)
+args.push('-p', turn.content)
+
+const stdout = execFileSync('agy', args, {
+  encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 16 * 1024 * 1024,
+  timeout: (input.timeout_seconds || 300) * 1000,
+})
+const result = stdout.trim().split('\n').map(line => JSON.parse(line))
+  .findLast(event => event.event === 'result')?.result
+if (result?.status !== 'SUCCESS' || !result.response || !result.conversation_id) {
+  throw new Error('Agy did not finish the turn successfully')
+}
+console.log(JSON.stringify({
+  exit_code: 0, final_message: result.response, session_id: result.conversation_id,
+  duration_ms: result.duration_seconds == null ? undefined : Math.round(result.duration_seconds * 1000),
+}))

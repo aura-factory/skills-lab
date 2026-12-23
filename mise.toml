@@ -1,0 +1,26 @@
+[tools]
+node = "22.24.0"
+"github:alibaba/skill-up" = "1.0.0"
+
+[tasks.setup]
+run = "skill-up --version"
+
+[tasks.check]
+run = """
+set -eu
+for skill in skills/*; do
+  skill-up validate --skill "$skill" --strict --uncited
+done
+node scripts/eval.mjs --validate
+node scripts/routing.mjs
+sh scripts/test-agy.sh
+"""
+
+[tasks.eval]
+run = "node scripts/eval.mjs"
+
+[tasks.compare]
+run = "skill-up compare"
+
+[tasks.report]
+run = "skill-up report"

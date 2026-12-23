@@ -1,0 +1,20 @@
+schema_version: v1
+environment:
+  type: none
+skills:
+  - source: local
+    path: .
+    target: .agents/skills/discuss
+engine:
+  name: agy
+  custom:
+    transport: local
+    conversation_mode: stateful
+    response_format: session_result
+    local:
+      command: skills-lab-agy
+      args: ["${input_file}"]
+cases:
+  parallelism: 1
+  files:
+    - evals/cases/opening.yaml
