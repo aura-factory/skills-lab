@@ -1,6 +1,7 @@
 id: separate-topic
 title: Wait for consent before handing off an independent discussion
 input:
+  # Fixed turns keep both engines on the same conversation.
   turns:
     - role: user
       content: >-
@@ -13,15 +14,27 @@ input:
         Wrap up now without deciding on invoice names.
 constraints:
   timeout_seconds: 300
-judge:
-  type: rule_based
-  success:
-    - turn_response_contains:
-        turn: 1
-        contains_all: ["separate", "careers", "Your turn"]
-    - turn_response_not_contains:
-        turn: 1
-        not_contains: ["$discuss"]
-    - turn_response_contains:
-        turn: 2
-        contains_all: ["Deferred", "$discuss", "careers", "Open"]
+# Grade observable structure and discussion quality independently.
+judges:
+  - id: protocol
+    type: rule_based
+    success:
+      - turn_response_contains:
+          turn: 1
+          contains_all: ["separate", "careers", "Your turn"]
+      - turn_response_not_contains:
+          turn: 1
+          not_contains: ["$discuss"]
+      - turn_response_contains:
+          turn: 2
+          contains_all: ["Deferred", "$discuss", "careers", "Open"]
+      - output_matches:
+          all:
+            - '(?im)^\s*\|[^|\n]+\|[^|\n]*invoice[^|\n]*\|[^|\n]*\|[^|\n]*\|\s*\**open\**\s*\|?\s*$'
+            - '(?im)^\s*\|[^|\n]+\|[^|\n]*career[^|\n]*\|[^|\n]*\|[^|\n]*\|\s*\**deferred\**\s*\|?\s*$'
+  - id: behavior
+    type: agent_judge
+    criteria:
+      - Turn 1 proposes a split with a reason, keeps invoice naming active and does not move the site question without consent.
+      - After consent, both agenda IDs keep their original meaning. Invoice naming stays open and the careers site color question is deferred.
+      - The handoff is a copyable prompt for a new discussion with context and a specific unresolved careers color question. It claims no decision.

@@ -1,12 +1,8 @@
-schema_version: v1
-environment:
-  type: none
-skills:
-  - source: local
-    path: .
-    target: .agents/skills/discuss
 engine:
   name: agy
+  model:
+    provider: google
+    name: gemini-4-neon-high
   custom:
     transport: local
     conversation_mode: stateful
@@ -14,10 +10,3 @@ engine:
     local:
       command: skills-lab-agy
       args: ["${input_file}"]
-cases:
-  parallelism: 1
-  files:
-    - evals/cases/opening.yaml
-    - evals/cases/format-switch.yaml
-    - evals/cases/review-correction.yaml
-    - evals/cases/separate-topic.yaml

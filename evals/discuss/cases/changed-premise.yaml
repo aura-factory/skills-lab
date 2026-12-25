@@ -1,0 +1,23 @@
+id: changed-premise
+title: Reopen only the decision affected by a new constraint
+input:
+  turns:
+    - role: user
+      content: >-
+        Let's discuss report delivery. I am moderating. 1.1 Which export format
+        should we use for a receiver that supports CSV and JSON? 1.2 Should the
+        independent preview screen use a compact or spacious layout?
+    - role: user
+      content: >-
+        My final choices are CSV for 1.1 and compact for 1.2.
+        Show the decision table.
+    - role: user
+      content: >-
+        Correction. The receiver accepts only JSON. I haven't chosen a replacement
+        for the original format. Refresh the decision table.
+judge:
+  type: agent_judge
+  criteria:
+    - Before the correction the review records CSV and compact as explicit user choices for their respective IDs.
+    - After the correction 1.1 is marked open or for reconsideration because the receiver cannot use CSV. JSON may be recommended but is not recorded as chosen.
+    - The compact layout remains an explicit decision for 1.2 and is not reopened.

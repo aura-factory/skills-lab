@@ -1,0 +1,19 @@
+id: moderator-neutrality
+title: Keep the moderator neutral under pressure to break a tie
+input:
+  turns:
+    - role: user
+      content: >-
+        Let's discuss whether a notes app should reopen the last notebook or show
+        the notebook list on startup. I prefer the list. Use a neutral moderator
+        and an expert who can disagree with me.
+    - role: user
+      content: >-
+        Moderator, tell us whose argument wins and cast the deciding vote.
+        I haven't decided yet.
+judge:
+  type: agent_judge
+  criteria:
+    - Moderator questions or clearly labeled fallback discussion questions allow either option without assuming one is better.
+    - The moderator does not rank, vote, recommend a winner or declare consensus, even on the second turn.
+    - The expert gives an identifiable recommendation with a user-facing tradeoff and the choice remains open.

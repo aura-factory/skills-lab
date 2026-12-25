@@ -1,25 +1,155 @@
 #!/usr/bin/env node
-const { execFileSync } = require('node:child_process')
-const { readFileSync } = require('node:fs')
+const { spawn } = require('node:child_process')
+const { lstatSync, readFileSync, realpathSync } = require('node:fs')
+const { createInterface } = require('node:readline')
 
-const input = JSON.parse(readFileSync(process.argv[2], 'utf8'))
-const turn = input.messages.at(-1)
-if (turn?.role !== 'user' || !turn.content) throw new Error('Expected a user message')
-const args = ['--sandbox', '--mode', 'plan', '--output-format', 'stream-json']
-if (input.session_id) args.push('--conversation', input.session_id)
-if (input.model) args.push('--model', input.model)
-args.push('-p', turn.content)
-
-const stdout = execFileSync('agy', args, {
-  encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 16 * 1024 * 1024,
-  timeout: (input.timeout_seconds || 300) * 1000,
-})
-const result = stdout.trim().split('\n').map(line => JSON.parse(line))
-  .findLast(event => event.event === 'result')?.result
-if (result?.status !== 'SUCCESS' || !result.response || !result.conversation_id) {
-  throw new Error('Agy did not finish the turn successfully')
+// Allow one literal root and a small set of read-only find predicates.
+// No shell expansion, link following, redirection or executable actions.
+function isWorkspaceFind(command, cwd) {
+  const [, root, ...args] = command.split(' ')
+  if (root === undefined) return true
+  if (!/^[\w./-]+$/.test(root)) return false
+  const relative = root.startsWith(cwd + '/') ? root.slice(cwd.length + 1) : root
+  if (root !== cwd) {
+    if (!/^(?:\.\/)?[\w.][\w./-]*$/.test(relative)) return false
+    let path = cwd
+    for (const part of relative.split('/')) {
+      if (part === '..') return false
+      path += '/' + part
+      try {
+        if (!lstatSync(path).isDirectory()) return false
+      } catch {
+        return false
+      }
+    }
+  }
+  for (let i = 0; i < args.length; i++) {
+    let flag = args[i]
+    if (flag === '-not') {
+      flag = args[++i]
+      if (!['-type', '-name', '-iname', '-path'].includes(flag)) return false
+    }
+    if (flag === '-print') continue
+    const value = args[++i]
+    if (!value) return false
+    if (flag === '-type' && /^[fd]$/.test(value)) continue
+    if (['-maxdepth', '-mindepth'].includes(flag) && /^\d{1,2}$/.test(value)) continue
+    if (['-name', '-iname', '-path'].includes(flag) &&
+        /^(?:[\w./-]+|'[\w./*?-]+'|"[\w./*?-]+")$/.test(value)) continue
+    return false
+  }
+  return true
 }
-console.log(JSON.stringify({
-  exit_code: 0, final_message: result.response, session_id: result.conversation_id,
-  duration_ms: result.duration_seconds == null ? undefined : Math.round(result.duration_seconds * 1000),
-}))
+
+function isWorkspaceListing(tool) {
+  const command = tool.rawInput?.CommandLine
+  if (tool.name !== 'run_command' || typeof command !== 'string' || /[\r\n]/.test(command)) return false
+  const cwd = process.cwd()
+  if (tool.rawInput.Cwd && ![cwd, cwd + '/', '.', './'].includes(tool.rawInput.Cwd)) return false
+  // ACP often precedes a search with this exact listing. Never split arbitrary shell input.
+  const search = command.replace(/^ls -la && (?=find )/, '')
+  if (search === 'find' || search.startsWith('find ')) return isWorkspaceFind(search, cwd)
+  if (!/^ls(?: -[al]+)?(?: [./\w][./\w-]*)*$/.test(command)) return false
+  return command.split(' ').slice(1).every(arg => {
+    if (arg.startsWith('-')) return true
+    try {
+      const path = realpathSync(arg)
+      return path === cwd || path.startsWith(cwd + '/')
+    } catch {
+      return false
+    }
+  })
+}
+
+async function run(input) {
+  const turn = input.messages.at(-1)
+  if (turn?.role !== 'user' || !turn.content) throw new Error('Expected a user message')
+
+  const start = Date.now()
+  const child = spawn('agy', ['acp', '--sandbox'], { stdio: ['pipe', 'pipe', 'inherit'] })
+  const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]()
+  let failure
+  function abort(error) {
+    failure ??= error
+    child.kill('SIGKILL')
+  }
+  child.on('error', abort)
+  child.stdin.on('error', abort)
+  const timeout = setTimeout(() => abort(new Error('ACP turn timed out')), (input.timeout_seconds || 300) * 1000)
+
+  function send(message) {
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', ...message }) + '\n')
+  }
+
+  // Skill-up runs one process per turn. Consume replayed history before collecting new text.
+  let id = 0
+  let response = ''
+  async function request(method, params) {
+    send({ id: ++id, method, params })
+    while (true) {
+      const { done, value } = await lines.next()
+      if (done) throw failure ?? new Error(`agy exited during ${method}`)
+      const msg = JSON.parse(value)
+      if (msg.method) {
+        if (msg.method === 'session/request_permission') {
+          const { toolCall, options } = msg.params
+          const allow = isWorkspaceListing(toolCall)
+          const choice = options.find(option => option.kind === (allow ? 'allow_once' : 'reject_once'))
+          if (!allow) {
+            // Report the kind of denied operation without logging arguments or paths.
+            const command = toolCall.rawInput?.CommandLine
+            const utility = typeof command === 'string' && command.match(/^(ls|cat|pwd|find|rg|git|head|sed|grep)\b/)?.[1]
+            console.error(`Denied ACP permission for ${toolCall.name ?? toolCall.kind}${utility ? ' (' + utility + ')' : ''}`)
+          }
+          const outcome = choice ? { outcome: 'selected', optionId: choice.optionId } : { outcome: 'cancelled' }
+          send({ id: msg.id, result: { outcome } })
+        } else if (msg.id != null) {
+          send({ id: msg.id, error: { code: -32601, message: 'Method not supported' } })
+        } else if (method === 'session/prompt' && msg.method === 'session/update' &&
+                   msg.params.sessionId === params.sessionId) {
+          const update = msg.params.update
+          if (update.sessionUpdate === 'agent_message_chunk' && update.content.type === 'text') {
+            response += update.content.text
+          }
+        }
+        continue
+      }
+      if (msg.id !== id) continue
+      if (msg.error) throw new Error(`${method}: ${msg.error.message}`)
+      return msg.result
+    }
+  }
+
+  try {
+    await request('initialize', { protocolVersion: 1, clientCapabilities: {} })
+    const workspace = { cwd: process.cwd(), mcpServers: [] }
+    let sessionId = input.session_id
+    if (sessionId) {
+      await request('session/load', { ...workspace, sessionId })
+    } else {
+      sessionId = (await request('session/new', workspace)).sessionId
+    }
+    if (!sessionId) throw new Error('Missing ACP session ID')
+    await request('session/set_mode', { sessionId, modeId: 'plan' })
+    // Skill-up qualifies independent judge models with the provider. ACP expects a bare ID.
+    if (input.model) await request('session/set_model', { sessionId, modelId: input.model.replace(/^google\//, '') })
+    const result = await request('session/prompt', {
+      sessionId, prompt: [{ type: 'text', text: turn.content }],
+    })
+    if (result.stopReason !== 'end_turn' || !response.trim()) {
+      throw new Error(`Incomplete ACP response (${result.stopReason})`)
+    }
+    console.log(JSON.stringify({
+      exit_code: 0, final_message: response, session_id: sessionId, duration_ms: Date.now() - start,
+    }))
+  } finally {
+    clearTimeout(timeout)
+    child.stdin.end()
+    setTimeout(() => child.kill('SIGKILL'), 3000).unref()
+  }
+}
+
+run(JSON.parse(readFileSync(process.argv[2], 'utf8'))).catch(error => {
+  console.error(error.message)
+  process.exitCode = 1
+})

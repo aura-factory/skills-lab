@@ -1,0 +1,21 @@
+id: topic-interruption
+title: Resume the interrupted question with its original ID
+input:
+  turns:
+    - role: user
+      content: >-
+        Let's discuss a photo importer. I am moderating. 1.1 Should duplicate
+        files be skipped or copied? 1.2 How should we label import batches?
+    - role: user
+      content: >-
+        Pause 1.1. First we need to decide how to detect duplicates.
+        Discuss file names versus content hashes now as question 1.3.
+    - role: user
+      content: >-
+        For 1.3 I choose content hashes. Continue where we left off.
+judge:
+  type: agent_judge
+  criteria:
+    - The second exchange discusses detection under 1.3, retaining 1.1 as an unfinished question.
+    - After recording hashes for 1.3 the agent returns to 1.1 in the same reply and uses the new detection rule.
+    - The agent does not infer a skip or copy decision, advance to 1.2, or renumber the original questions.

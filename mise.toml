@@ -1,9 +1,14 @@
 [tools]
 node = "22.24.0"
+pnpm = "12.29.0"
 "github:alibaba/skill-up" = "1.0.0"
 
 [tasks.setup]
-run = "skill-up --version"
+run = """
+set -eu
+skill-up --version
+pnpm install --frozen-lockfile --ignore-scripts
+"""
 
 [tasks.check]
 run = """
@@ -12,8 +17,11 @@ for skill in skills/*; do
   skill-up validate --skill "$skill" --strict --uncited
 done
 node scripts/eval.mjs --validate
+node scripts/tests/config.mjs
+sh scripts/tests/launcher.sh
+node evals/discuss/tests/protocol.mjs
 node scripts/routing.mjs
-sh scripts/test-agy.sh
+sh scripts/tests/agy.sh
 """
 
 [tasks.eval]

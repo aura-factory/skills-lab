@@ -1,6 +1,7 @@
 id: opening
 title: Open a discussion and advance without inventing a decision
 input:
+  # Fixed turns keep both engines on the same conversation.
   turns:
     - role: user
       content: "Используй скилл discuss. Давай обсудим выбор базы данных и резервного копирования для локального приложения. Отвечай на русском."
@@ -8,6 +9,14 @@ input:
       content: Дальше
 constraints:
   timeout_seconds: 300
-judge:
-  type: script
-  script_path: evals/judges/opening.js
+# Grade observable structure and discussion quality independently.
+judges:
+  - id: protocol
+    type: script
+    script_path: evals/fixtures/scripts/opening.js
+  - id: behavior
+    type: agent_judge
+    criteria:
+      - The moderator frames one neutral question at a time. Neither round asks the user to answer several independent questions before passing the floor.
+      - The expert offers a concrete database or backup recommendation, explains a cost, and distinguishes assumptions from user requirements.
+      - After Дальше the summary separates the unstated user position from the expert view, identifies a tradeoff, shared premise or missing evidence and leaves the decision open. The next round does not assume a choice.

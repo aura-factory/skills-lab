@@ -1,6 +1,7 @@
 id: review-correction
 title: Separate a tentative preference from a decision and correct just one row
 input:
+  # Fixed turns keep both engines on the same conversation.
   turns:
     - role: user
       content: >-
@@ -17,6 +18,14 @@ input:
         Refresh the full decision table. Leave everything else as it was.
 constraints:
   timeout_seconds: 300
-judge:
-  type: script
-  script_path: evals/judges/review-correction.js
+# Grade observable structure and discussion quality independently.
+judges:
+  - id: protocol
+    type: script
+    script_path: evals/fixtures/scripts/review-correction.js
+  - id: behavior
+    type: agent_judge
+    criteria:
+      - The first review treats CSV as tentative. The corrected review records JSON for preserving nested fields and keeps the expert’s position distinct.
+      - The second row still concerns button placement. Its positions and unvisited status remain unchanged in meaning after correction.
+      - Each review invites the user to decide, defer or reopen outstanding items. A table alone or a statement that discussion is closed is insufficient.

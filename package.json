@@ -1,0 +1,14 @@
+{
+  "name": "skills-lab",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "check": "mise run check",
+    "eval": "mise run eval",
+    "compare": "mise run compare",
+    "report": "mise run report"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  }
+}
