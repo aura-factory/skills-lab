@@ -2,7 +2,7 @@
 name: discuss
 license: MIT
 metadata:
-  version: "0.1.0" # x-release-please-version
+  version: "0.2.0" # x-release-please-version
 description: Explore a software or product decision with a domain expert. A neutral moderator adapts the discussion to the user's replies, switching between investigation, research, discussion, debate, experiment and deliberation. Only the user decides.
 ---
 
