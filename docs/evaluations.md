@@ -118,20 +118,26 @@ Run `mise run check` and preview the new case with
 
 ## Antigravity
 
-The adapter uses `agy acp --sandbox` in plan mode (tested with agy 1.6.4).
-It starts a new process for each turn and reloads the same ACP session.
-Use `--model` with an ACP model ID to override the configured model. To check a live session,
-run `pnpm run eval discuss --agent agy --include-case-name opening`.
-The dry run only checks the configuration.
+The adapter starts `agy acp --sandbox` for each turn and reloads the same
+ACP session (tested with agy 1.6.4). In a temporary Skill-up case workspace
+it selects `accept-edits` so the runner can edit project files. This applies
+to both variants, with and without the skill. Judges and other invocations
+stay in `plan` mode with the original listing permissions.
 
-For ACP permission requests, the adapter allows one-time workspace listings.
-It accepts simple `ls` commands and a restricted `find` with a literal workspace
-directory, depth limits, file or directory types, name and path predicates,
-and plain printing. A search may start with the exact prefix `ls -la && `.
-Search roots cannot traverse symlinks or parent directories. The adapter rejects
-other shell chains, redirection, link following, execution and deletion actions.
-The allowlist applies to ACP requests and does not provide operating-system
-isolation. Keep the sandbox enabled.
+For terminal permission requests, the case runner can inspect the project
+with simple forms of `ls`, `find`, `pwd`, `cat`, `head`, `tail`, `grep`, `rg`
+and `node --version`. It can join up to five inspections with ` && `.
+The adapter checks every command and grants one-time approval only.
+Paths must exist inside the workspace and cannot traverse symlinks or
+parent directories. Shell writes, arbitrary scripts and pipes are excluded.
+
+The [Antigravity terminal sandbox](https://antigravity.google/docs/sandbox/?tab=cli)
+also permits access to some system and temporary paths. Its boundaries depend
+on the host permissions. Use trusted fixtures and keep the sandbox enabled.
+
+Use `--model` with an ACP model ID to override the configured model. To check a live
+session, run `pnpm run eval discuss --agent agy --include-case-name no-implementation`.
+The dry run only checks the configuration.
 
 A denied permission may end a turn without an answer. Inspect stderr and
 report these runs as execution errors. Repeat only affected cases. If agent
