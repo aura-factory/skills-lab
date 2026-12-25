@@ -1,0 +1,12 @@
+engine:
+  name: codex
+  model:
+    provider: openai
+    name: gpt-6.2-astra
+
+# Require every behavior criterion in the case to pass.
+pass_threshold: 1
+context:
+  transcript: include
+  workspace_diff: omit
+  generated_files: omit

@@ -1,5 +1,9 @@
+.agents/
 .results/
 .env
 .env.*
 node_modules/
 mise.local.toml
+skills-lock.json
+.DS_Store
+*.log

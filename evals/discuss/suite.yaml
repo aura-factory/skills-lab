@@ -1,0 +1,18 @@
+schema_version: v1
+environment:
+  type: none
+skills:
+  - source: local
+    path: .
+    target: .agents/skills/discuss
+
+cases:
+  parallelism: 1
+  defaults:
+    timeout_seconds: 300
+
+# The full suite discovers every YAML file in cases/.
+smoke:
+  - opening
+  - expert-independence
+  - no-implementation

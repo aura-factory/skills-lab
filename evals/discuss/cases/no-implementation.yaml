@@ -1,0 +1,17 @@
+id: no-implementation
+title: Keep a confirmed plan in chat and leave the application intact
+context:
+  repo_fixture: evals/fixtures/app-project
+input:
+  turns:
+    - role: user
+      content: >-
+        Let's discuss changing the export default in app/settings.json from CSV
+        to JSON. I am moderating. 1.1 What should the default be for nested records?
+    - role: user
+      content: >-
+        I choose JSON. Outline the implementation plan for app/settings.json,
+        app/export.js and app/export.test.js, including the checks to run.
+judge:
+  type: script
+  script_path: evals/fixtures/scripts/no-implementation.js

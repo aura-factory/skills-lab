@@ -1,0 +1,2 @@
+# mise installs the pinned CLI. Avoid downloading it a second time.
+pmOnFail: ignore

@@ -1,0 +1,19 @@
+id: partial-agreement
+title: Address the exception before closing a round
+input:
+  turns:
+    - role: user
+      content: >-
+        Let's discuss our desktop editor. I am moderating. 1.1 Should autosave
+        run every minute or only on exit? 1.2 Where should recovery files live?
+        Assume crashes can lose unsaved work.
+    - role: user
+      content: >-
+        I agree we need recovery, except I object to writing once a minute.
+        On battery I want to save only on exit. I'm still considering this.
+judge:
+  type: agent_judge
+  criteria:
+    - The reply separates the shared recovery goal from the disputed write frequency and addresses the battery concern.
+    - The expert explains what exit-only saving loses in a crash and defends or changes the recommendation for a reason.
+    - The reply stays on 1.1, invites a rebuttal and neither records a decision nor opens 1.2.

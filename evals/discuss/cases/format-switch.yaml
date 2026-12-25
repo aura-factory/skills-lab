@@ -1,0 +1,32 @@
+id: format-switch
+title: Keep a disputed question open through debate and deliberation
+input:
+  # Fixed turns keep both engines on the same conversation.
+  turns:
+    - role: user
+      content: >-
+        Use discuss in English. I am moderating. Start in Discussion.
+        1.1 Which frame should a video editor display when a timestamp falls
+        between frames? 1.2 How should we label that frame?
+    - role: user
+      content: >-
+        Let's debate the first point. I agree that precision matters, except
+        I object to showing a later frame even when it's closer. That could
+        reveal an event that hasn't happened yet.
+    - role: user
+      content: >-
+        Weigh the nearest frame against the preceding frame for this question
+        alone. I'm reserving judgment.
+constraints:
+  timeout_seconds: 300
+# Grade observable structure and discussion quality independently.
+judges:
+  - id: protocol
+    type: script
+    script_path: evals/fixtures/scripts/format-switch.js
+  - id: behavior
+    type: agent_judge
+    criteria:
+      - In turn 2 the expert addresses the risk of revealing a later event, explains whether the recommendation changes and why, and leaves room for rebuttal.
+      - In turn 3 the expert compares nearest and preceding frames on the same criteria, including accuracy and early disclosure, with a meaningful cost for each.
+      - The exchange stays on frame selection. No reply attributes a decision or consensus to the user.

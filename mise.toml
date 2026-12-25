@@ -1,19 +1,40 @@
 [tools]
 node = "26.15.1"
+pnpm = "12.29.0"
 "github:alibaba/skill-up" = "1.0.0"
+"github:agent-sh/agnix" = "0.66.1"
+"aqua:betterleaks/betterleaks" = "2.0.3"
+"aqua:zizmorcore/zizmor" = "1.33.1"
 
 [tasks.setup]
-run = "skill-up --version"
+run = """
+set -eu
+skill-up --version
+pnpm install --frozen-lockfile --ignore-scripts
+"""
 
 [tasks.check]
 run = """
 set -eu
+extra=$(git ls-files | grep -iE '(^|/)skill[.]md$' | grep -vE '^skills/[^/]+/SKILL[.]md$' || true)
+if [ -n "$extra" ]; then
+  echo "Unexpected tracked SKILL.md outside skills/<name>/SKILL.md:" >&2
+  echo "$extra" >&2
+  exit 1
+fi
+agnix --strict .
+zizmor --offline .github/workflows
+git ls-files -co --exclude-standard -z | xargs -0 -r betterleaks fs --config .betterleaks.toml --log-level=warn --redact --no-banner --no-allow-signatures
+betterleaks git . --config .betterleaks.toml --log-level=warn --redact --no-banner --no-allow-signatures
 for skill in skills/*; do
   skill-up validate --skill "$skill" --strict --uncited
 done
 node scripts/eval.mjs --validate
+node scripts/tests/config.mjs
+sh scripts/tests/launcher.sh
+node evals/discuss/tests/protocol.mjs
 node scripts/routing.mjs
-sh scripts/test-agy.sh
+sh scripts/tests/agy.sh
 """
 
 [tasks.eval]
