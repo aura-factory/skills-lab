@@ -25,4 +25,4 @@ Use **Not discussed** for unvisited questions and **Deferred** for agreed postpo
 
 For free-form corrections, update only affected rows and render the same review again. Apply a collective choice only to clearly identified options.
 
-Base any requested plan on the user's decisions. Include affected code, checks, blockers and unresolved dependencies.
+In requested plans, map each user decision to affected code, proposed checks and unresolved dependencies.

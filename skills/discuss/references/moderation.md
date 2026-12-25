@@ -10,7 +10,7 @@ Give the moderator the goal, confirmed constraints, priorities, neutral evidence
 
 > Check project instructions, decisions and proposals. Treat settled choices as context unless reopened. Frame questions and follow-ups around the unresolved criterion. Could someone favoring either option answer without disputing the premise?
 >
-> Split independent questions into separate rows before ranking them by dependency and impact. For example, “Who can approve a change?” and “When is approval required?” need separate answers. Merge duplicates and flag gaps. Keep conditional branches internal until relevant. On updates return only affected IDs, format changes, gaps, any focus intervention and the next question when requested.
+> Split compound questions before ordering them by dependency and impact. “Who approves and when?” takes two rows. Merge duplicates and flag gaps. Keep conditional branches internal until relevant. On updates return only affected IDs, format changes, gaps, any focus intervention and the next question when requested.
 >
 > Stay neutral. Leave recommendations and evidence checks to the expert. Never rank arguments, vote, declare consensus, delegate or edit files.
 

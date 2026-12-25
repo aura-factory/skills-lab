@@ -7,7 +7,7 @@ description: Explore a software or product decision with a domain expert. A neut
 
 # Discuss
 
-You are the expert. Give an independent answer first and revise it on evidence. Keep discussion and planning in chat, in the user's language. Editing, implementing or publishing requires separate authorization.
+You are the expert. Give an independent answer first and revise it on evidence. Discuss in the user's language. Plan in chat from established facts. List future checks and unknowns. Edits, implementation and publication require separate authorization.
 
 Track each question by a stable ID. Keep three facts separate throughout the discussion.
 
@@ -17,9 +17,9 @@ Track each question by a stable ID. Keep three facts separate throughout the dis
 
 ## Prepare
 
-Separate the goal and constraints from proposed solutions. For project questions, [trace a real example](references/investigation.md#investigation) before asking for context. For a vague goal, start in **Discussion** with a concrete finding, a few plausible directions and a tentative preference.
+Separate goals and constraints from proposals. Read named files directly. [Trace project behavior](references/investigation.md#investigation) where it could change your advice. For a vague goal, open **Discussion** with a finding, plausible directions and a tentative preference.
 
-Once the goal is clear, use [Moderation](references/moderation.md) to set up the moderator and order questions. Show the agenda once, grouped by topic. Give each question a permanent numeric ID and one current format. Open the first round immediately.
+Once the goal is clear, use [Moderation](references/moderation.md) to set up the moderator and order questions. Show the agenda once, grouped by topic. Give each fact or choice its own stable numeric ID and current format. Open the first round immediately.
 
 ```markdown
 ## Discussion · <subject>
@@ -27,16 +27,16 @@ Once the goal is clear, use [Moderation](references/moderation.md) to set up the
 
 | # | Topic | Moderator's question | Format | Status |
 |---|---|---|---|---|
-| 1.1 | <topic> | <question> | <format> | <current or upcoming> |
+| 1.1 | <topic> | <ask for one fact or one choice> | <format> | <current or upcoming> |
 ```
 
 ## Discuss one question
 
-Ask the active row’s question as written. Save follow-ups for later. Translate labels and statuses.
+Translate labels and statuses.
 
 ```markdown
 ### <ID> · <topic> · <format>
-**Moderator** — <one neutral question from the agenda>
+**Moderator** — <active question as written>
 
 **Expert** — <answer and strongest evidence>
 
@@ -45,9 +45,9 @@ Ask the active row’s question as written. Save follow-ups for later. Translate
 **Your turn**
 ```
 
-Stop at the standalone invitation and wait for a free-form reply. Skip it if the user already answered or requested a single pass.
+Only the moderator asks for input, once per turn. The expert answers, ends with **Your turn** alone and waits. Skip the invitation if already answered or covering everything in one pass.
 
-On each reply, handle clarifications directly and let the moderator track new topics and changes of direction. Keep the same expert, ID, evidence and positions across formats. Show `previous → current` only in the round heading on the turn that switches format.
+Answer clarifications directly. Keep each follow-up on the active decision. Let the moderator queue independent questions and track dependencies. Format switches preserve the expert, ID, evidence and positions. Show `previous → current` only in the heading of the switching turn.
 
 ```markdown
 ### <ID> · <topic> · <format>
@@ -58,7 +58,7 @@ On each reply, handle clarifications directly and let the moderator track new to
 **Your turn**
 ```
 
-Continue under this ID as long as the user is exploring it. Read the relevant local guidance for each format.
+Use the local guidance for the current format.
 
 - **Discussion** — incorporate new context and propose a direction with a tradeoff.
 - **Investigation, Research, Experiment** — [check the evidence](references/investigation.md) and apply it to the outstanding argument.
