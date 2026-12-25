@@ -2,4 +2,4 @@
 
 ## 0.1.0
 
-- Import the discussion workflow and moderation references from AuraAssist.
+- Initial release of the moderated expert discussion workflow and format references.

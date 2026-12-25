@@ -6,8 +6,8 @@
       "component": "discuss",
       "release-type": "simple",
       "include-component-in-tag": true,
-      "include-v-in-tag": false,
-      "tag-separator": "@",
+      "include-v-in-tag": true,
+      "tag-separator": "-",
       "extra-files": [{ "type": "generic", "path": "SKILL.md" }]
     }
   }
