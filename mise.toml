@@ -2,6 +2,9 @@
 node = "26.15.1"
 pnpm = "12.29.0"
 "github:alibaba/skill-up" = "1.0.0"
+"github:agent-sh/agnix" = "0.66.1"
+"aqua:betterleaks/betterleaks" = "2.0.3"
+"aqua:zizmorcore/zizmor" = "1.33.1"
 
 [tasks.setup]
 run = """
@@ -19,6 +22,10 @@ if [ -n "$extra" ]; then
   echo "$extra" >&2
   exit 1
 fi
+agnix --strict .
+zizmor --offline .github/workflows
+git ls-files -co --exclude-standard -z | xargs -0 -r betterleaks fs --config .betterleaks.toml --log-level=warn --redact --no-banner --no-allow-signatures
+betterleaks git . --config .betterleaks.toml --log-level=warn --redact --no-banner --no-allow-signatures
 for skill in skills/*; do
   skill-up validate --skill "$skill" --strict --uncited
 done

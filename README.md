@@ -41,7 +41,7 @@ Local `.agents/` directories are ignored by Git so only first-party skills under
 `skills/` are published. If you want the `skill-upper` helper while authoring
 Skill-up evaluations, install it globally in your own environment.
 
-The check validates skill files, tracked `SKILL.md` paths, both evaluation configurations, lexical routing, the discuss protocol judges on synthetic replies and the Agy adapter with a fake CLI. No model is called.
+The check validates skill files (`skill-up` and `agnix`), tracked `SKILL.md` paths, workflow security (`zizmor`), working-tree and Git-history secrets (`betterleaks`), both evaluation configurations, lexical routing, the discuss protocol judges on synthetic replies and the Agy adapter with a fake CLI. No model is called.
 
 ## Evaluate a skill locally
 
